@@ -565,6 +565,18 @@
                         <label>Префикс поиска №2 (дополнительный)</label>
                         <input type="text" id="i_searchSerial2" placeholder="Опционально">
                     </div>
+                    <div class="form-group">
+                        <label>Префикс поиска №3 (дополнительный)</label>
+                        <input type="text" id="i_searchSerial3" placeholder="Опционально">
+                    </div>
+                    <div class="form-group">
+                        <label>Префикс поиска №4 (дополнительный)</label>
+                        <input type="text" id="i_searchSerial4" placeholder="Опционально">
+                    </div>
+                    <div class="form-group">
+                        <label>Префикс поиска №5 (дополнительный)</label>
+                        <input type="text" id="i_searchSerial5" placeholder="Опционально">
+                    </div>
                     <div class="form-group" style="display:none;">
                         <input type="text" id="i_searchModel">
                     </div>
@@ -837,6 +849,9 @@
                             displayName: iData.displayName,
                             searchSerial: iData.searchSerial !== undefined ? iData.searchSerial : (iData.sizeKey || ''),
                             searchSerial2: iData.searchSerial2 || '',
+                            searchSerial3: iData.searchSerial3 || '',
+                            searchSerial4: iData.searchSerial4 || '',
+                            searchSerial5: iData.searchSerial5 || '',
                             itemColor: iData.itemColor || 'var(--accent-blue)'
                         });
                     });
@@ -853,15 +868,20 @@
             let maxLen = 0;
 
             allItems.forEach(item => {
-                let sSerial1 = String(item.searchSerial || '').replace(/[^A-Za-z0-9]/g, '');
-                let sSerial2 = String(item.searchSerial2 || '').replace(/[^A-Za-z0-9]/g, '');
-                
-                if (sSerial1 && rSerial.startsWith(sSerial1)) {
-                    if (sSerial1.length > maxLen) { maxLen = sSerial1.length; bestMatch = item; }
-                }
-                if (sSerial2 && rSerial.startsWith(sSerial2)) {
-                    if (sSerial2.length > maxLen) { maxLen = sSerial2.length; bestMatch = item; }
-                }
+                let serialPrefixes = [
+                    item.searchSerial,
+                    item.searchSerial2,
+                    item.searchSerial3,
+                    item.searchSerial4,
+                    item.searchSerial5
+                ].map(prefix => String(prefix || '').replace(/[^A-Za-z0-9]/g, ''));
+
+                serialPrefixes.forEach(prefix => {
+                    if (prefix && rSerial.startsWith(prefix) && prefix.length > maxLen) {
+                        maxLen = prefix.length;
+                        bestMatch = item;
+                    }
+                });
             });
 
             return bestMatch ? [bestMatch] : null;
@@ -1451,6 +1471,9 @@
             document.getElementById('i_displayName').value = '';
             document.getElementById('i_searchSerial').value = '';
             document.getElementById('i_searchSerial2').value = '';
+            document.getElementById('i_searchSerial3').value = '';
+            document.getElementById('i_searchSerial4').value = '';
+            document.getElementById('i_searchSerial5').value = '';
             document.getElementById('i_initialWarehouse').value = '0';
             openModal('addItemModal');
         }
@@ -1466,6 +1489,9 @@
             document.getElementById('i_displayName').value = itemData.displayName || '';
             document.getElementById('i_searchSerial').value = itemData.searchSerial !== undefined ? itemData.searchSerial : (itemData.sizeKey || '');
             document.getElementById('i_searchSerial2').value = itemData.searchSerial2 || '';
+            document.getElementById('i_searchSerial3').value = itemData.searchSerial3 || '';
+            document.getElementById('i_searchSerial4').value = itemData.searchSerial4 || '';
+            document.getElementById('i_searchSerial5').value = itemData.searchSerial5 || '';
             document.getElementById('i_initialWarehouse').value = itemData.warehouse || 0;
             document.getElementById('i_itemColor').value = itemData.itemColor || '#2563eb';
 
@@ -1481,12 +1507,15 @@
                 displayName: document.getElementById('i_displayName').value.trim(),
                 searchSerial: document.getElementById('i_searchSerial').value.trim(),
                 searchSerial2: document.getElementById('i_searchSerial2').value.trim(),
+                searchSerial3: document.getElementById('i_searchSerial3').value.trim(),
+                searchSerial4: document.getElementById('i_searchSerial4').value.trim(),
+                searchSerial5: document.getElementById('i_searchSerial5').value.trim(),
                 warehouse: parseInt(document.getElementById('i_initialWarehouse').value) || 0,
                 itemColor: document.getElementById('i_itemColor').value
             };
             
             if (!batchId || !data.displayName) return alert('Заполните название и выберите партию!');
-            if (!data.searchSerial && !data.searchSerial2) return alert('Заполните хотя бы один префикс!');
+            if (![data.searchSerial, data.searchSerial2, data.searchSerial3, data.searchSerial4, data.searchSerial5].some(prefix => prefix)) return alert('Заполните хотя бы один префикс!');
 
             if (itemId) {
                 invV2Ref.child(batchId).child('items').child(itemId).update(data).then(() => closeModal('addItemModal'));
